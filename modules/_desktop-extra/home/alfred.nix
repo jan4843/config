@@ -3,7 +3,7 @@ let
   appPath = "/Applications/Alfred 5.app";
 in
 {
-  self.homebrew.casks = [ "alfred" ];
+  self.homebrew.casks = [ "alfred@5" ];
 
   self.tcc = {
     Accessibility = [ appPath ];
