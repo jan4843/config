@@ -12,20 +12,20 @@
   # https://github.com/nix-darwin/nix-darwin/blob/master/CHANGELOG
   # https://nix-community.github.io/home-manager/release-notes.xhtml
   inputs = {
-    nixpkgs_linux.url = "github:nixos/nixpkgs/nixos-26.05";
-    nixpkgs_darwin.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
+    nixpkgs_linux.url = "github:nixos/nixpkgs/nixos-26.11";
+    nixpkgs_darwin.url = "github:nixos/nixpkgs/nixpkgs-26.11";
 
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs_darwin";
     };
 
     home-manager_linux = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs_linux";
     };
     home-manager_darwin = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs_darwin";
     };
   };

@@ -12,13 +12,17 @@ in
   ++ (with pkgs; [
     (pkgEnsuringVersion llvmPackages_20.clang-tools (v: "20.1" == lib.versions.majorMinor v)) # clang-format-linter
     ccache
+    clion
     glibc
     gnumake
-    jetbrains.clion
     mold
   ])
   ++ (with pkgs.nixpkgs-25-05; [
     (pkgEnsuringVersion cmake (v: "3" == lib.versions.major v))
     (pkgEnsuringVersion gcc15 (v: "15.1" == lib.versions.majorMinor v))
   ]);
+
+  nixpkgs.config.permittedInsecurePackages = [
+    "clion-2026.2.4.1" # https://github.com/NixOS/nixpkgs/pull/593357
+  ];
 }
