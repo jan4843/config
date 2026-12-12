@@ -35,11 +35,6 @@
     nixpkgs-25-05_linux.url = "github:nixos/nixpkgs/nixos-25.05";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
-    nixos-hardware_linux = {
-      url = "github:nixos/nixos-hardware";
-      inputs.nixpkgs.follows = "nixpkgs_linux";
-    };
-
     nixgl_linux = {
       url = "github:nix-community/nixGL";
       inputs.nixpkgs.follows = "nixpkgs_linux";

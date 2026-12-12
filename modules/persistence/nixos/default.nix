@@ -10,18 +10,14 @@
       default = "/nix/persist";
       readOnly = true;
     };
-
-    wipeRoot = lib.mkOption {
-      type = lib.types.bool;
-      default = false;
-    };
   };
 
   config = {
     fileSystems = {
       "/" = {
         device = "/dev/disk/by-label/root";
-        noCheck = config.self.persistence.wipeRoot;
+        fsType = lib.mkDefault "ext2";
+        noCheck = true;
       };
       "/boot" = {
         device = "/dev/disk/by-label/boot";
@@ -51,7 +47,7 @@
       };
     };
 
-    boot.initrd.systemd = lib.mkIf config.self.persistence.wipeRoot {
+    boot.initrd.systemd = {
       storePaths = config.boot.initrd.systemd.services.wipe-root.path;
       services.wipe-root = {
         wantedBy = [ "initrd.target" ];

@@ -212,26 +212,6 @@
         "type": "github"
       }
     },
-    "nixos-hardware_linux": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs_linux"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795018746,
-        "narHash": "sha256-glQAHvZGgBVjzGIWgIZYSf3X10gvtO2LPR4rtyP/Soc=",
-        "owner": "nixos",
-        "repo": "nixos-hardware",
-        "rev": "33475966110df258f52d05ec4d4cd6394637cbb9",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nixos",
-        "repo": "nixos-hardware",
-        "type": "github"
-      }
-    },
     "nixpkgs-24-11_linux": {
       "locked": {
         "lastModified": 1751274312,
@@ -324,7 +304,6 @@
         "nix-vscode-extensions_darwin": "nix-vscode-extensions_darwin",
         "nix-vscode-extensions_linux": "nix-vscode-extensions_linux",
         "nixgl_linux": "nixgl_linux",
-        "nixos-hardware_linux": "nixos-hardware_linux",
         "nixpkgs-24-11_linux": "nixpkgs-24-11_linux",
         "nixpkgs-25-05_linux": "nixpkgs-25-05_linux",
         "nixpkgs-unstable": "nixpkgs-unstable",
