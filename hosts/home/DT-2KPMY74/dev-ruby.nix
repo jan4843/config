@@ -20,7 +20,10 @@ let
     ];
 in
 {
-  home.packages = [ pkgs.ruby ];
+  home.packages = with pkgs; [
+    (lib.hiPrio ruby)
+    jruby
+  ];
 
   home.sessionVariables = {
     JAVA_TOOL_OPTIONS = "-Djava.library.path=${lib.makeLibraryPath [ pkgs.stdenv.cc.libc ]}";
