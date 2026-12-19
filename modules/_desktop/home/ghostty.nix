@@ -26,6 +26,13 @@ in
     package = pkgs.nixpkgs-unstable.ghostty;
   };
 
+  # ncurses 6.5-20241228
+  # https://repology.org/project/ncurses/versions
+  self.ssh-client.config = ''
+    Host *
+      SetEnv TERM=xterm-256color
+  '';
+
   xdg.configFile."ghostty/config".text = lib.generators.toINIWithGlobalSection {
     listsAsDuplicateKeys = true;
   } { globalSection = conf; };

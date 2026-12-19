@@ -9,7 +9,7 @@ HOME_MANAGER   = $(NIX) run $(FLAKE)\#home-manager -- --option accept-flake-conf
 JQ  = $(NIX) run .\#jq --
 GIT = $(NIX) run .\#git --
 
-FLAKE := $(shell $(GIT) add --intent-to-add . && $(NIX) flake lock && $(NIX) flake metadata --json | $(JQ) -r .path)
+FLAKE := $(shell $(GIT) add --intent-to-add . && $(NIX) flake lock && $(NIX) flake archive --json | $(JQ) -r .path)
 DARWIN_CONFIGS := $(notdir $(wildcard ./hosts/darwin/*))
 NIXOS_CONFIGS  := $(notdir $(wildcard ./hosts/nixos/*))
 HOME_CONFIGS   := $(notdir $(wildcard ./hosts/home/*))
