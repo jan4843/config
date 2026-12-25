@@ -15,17 +15,26 @@ const jsxRuntime = findCommonJS('jsxs');
 
 const showModalRaw = findExport(e => e.toString().includes('props.bDisableBackgroundDismiss') && !e.prototype.Cancel);
 const ConfirmModal = findExport(e => e.toString().includes('bUpdateDisabled') && e.toString().includes('onGamepadCancel'));
+const ScrollPanel = findExport(e => e.render.toString().includes('scrollDirection'));
+const useGamepadScroll = findExport(e => e.toString().includes('ScrollOnGamepadDirection'));
 const Icons = findExport(e => e.ABXYButton && e.Inventory);
+
+const Output = ({ text }) => {
+    const ref = React.useRef();
+    const onGamepadDirection = useGamepadScroll(ref);
+    React.useLayoutEffect(() => { ref.current.scrollTop = ref.current.scrollHeight; }, []);
+    return React.createElement(
+        ScrollPanel,
+        { ref, onGamepadDirection, scrollDirection: 'y', focusable: true, style: { maxHeight: '45vh' } },
+        React.createElement('pre', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }, text),
+    );
+};
 
 const showModal = (title, text) => showModalRaw(
     React.createElement(ConfirmModal, {
         bAlertDialog: true,
         strTitle: title,
-        strDescription: React.createElement(
-            'pre',
-            { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } },
-            text,
-        ),
+        strDescription: React.createElement(Output, { text }),
     }),
     window,
 );
