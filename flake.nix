@@ -60,10 +60,5 @@
       url = "github:homebrew/homebrew-cask";
       flake = false;
     };
-
-    lsfg-vk_linux = {
-      url = "github:pabloaul/lsfg-vk-flake/1.0.0"; # UPDATE:github-latest
-      inputs.nixpkgs.follows = "nixpkgs_linux";
-    };
   };
 }

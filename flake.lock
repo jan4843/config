@@ -109,27 +109,6 @@
         "type": "github"
       }
     },
-    "lsfg-vk_linux": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs_linux"
-        ]
-      },
-      "locked": {
-        "lastModified": 1753938292,
-        "narHash": "sha256-akeUWgvIIi163s/femzvTOuqqOiOB/8US5ioHsNqhYY=",
-        "owner": "pabloaul",
-        "repo": "lsfg-vk-flake",
-        "rev": "081cd66b1369188777ea146a759d35e99ea6b031",
-        "type": "github"
-      },
-      "original": {
-        "owner": "pabloaul",
-        "ref": "1.0.0",
-        "repo": "lsfg-vk-flake",
-        "type": "github"
-      }
-    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -283,7 +262,6 @@
         "homebrew": "homebrew",
         "homebrew-cask": "homebrew-cask",
         "homebrew-core": "homebrew-core",
-        "lsfg-vk_linux": "lsfg-vk_linux",
         "nix-darwin": "nix-darwin",
         "nix-vscode-extensions_darwin": "nix-vscode-extensions_darwin",
         "nix-vscode-extensions_linux": "nix-vscode-extensions_linux",
