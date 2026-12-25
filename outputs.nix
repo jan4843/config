@@ -26,20 +26,6 @@ let
       (builtins.filter (contains ''^[^_].*\.nix$''))
       (map (file: path + "/${file}"))
     ];
-  filterInputs =
-    system:
-    let
-      suffix = if contains "darwin" system then "darwin" else "linux";
-    in
-    pipe inputs [
-      builtins.attrNames
-      (builtins.filter (name: contains "_${suffix}$" name || !contains "_" name))
-      (map (name: {
-        name = builtins.replaceStrings [ "_${suffix}" ] [ "" ] name;
-        value = inputs.${name};
-      }))
-      builtins.listToAttrs
-    ];
   mkModules =
     class:
     mapDir (name: path: {
@@ -66,8 +52,8 @@ in
 
   nixosConfigurations = mapDir (
     name: path:
-    inputs.nixpkgs_linux.lib.nixosSystem {
-      specialArgs.inputs = filterInputs "linux";
+    inputs.nixpkgs.lib.nixosSystem {
+      specialArgs.inputs = inputs;
       modules = nixFiles path;
     }
   ) ./hosts/nixos;
@@ -75,7 +61,7 @@ in
   darwinConfigurations = mapDir (
     name: path:
     inputs.nix-darwin.lib.darwinSystem {
-      specialArgs.inputs = filterInputs "darwin";
+      specialArgs.inputs = inputs;
       modules = nixFiles path;
     }
   ) ./hosts/darwin;
@@ -86,14 +72,13 @@ in
       system = eval.nixpkgs.hostPlatform;
       eval = if builtins.isFunction expr then expr (builtins.functionArgs expr) else expr;
       expr = import path;
-      inputs' = filterInputs system;
-      lib' = inputs'.nixpkgs.lib;
+      lib = inputs.nixpkgs.lib;
     in
-    inputs'.home-manager.lib.homeManagerConfiguration {
-      pkgs = inputs'.nixpkgs.legacyPackages.${system};
-      extraSpecialArgs.inputs = inputs';
+    inputs.home-manager.lib.homeManagerConfiguration {
+      pkgs = inputs.nixpkgs.legacyPackages.${system};
+      extraSpecialArgs.inputs = inputs;
       modules = nixFiles path ++ [
-        { options.nixpkgs.hostPlatform = lib'.mkOption { apply = lib'.systems.elaborate; }; }
+        { options.nixpkgs.hostPlatform = lib.mkOption { apply = lib.systems.elaborate; }; }
       ];
     }
   ) ./hosts/home;
@@ -101,13 +86,12 @@ in
   apps = genSystems (
     system:
     let
-      inputs' = filterInputs system;
-      pkgs = inputs'.nixpkgs.legacyPackages.${system};
+      pkgs = inputs.nixpkgs.legacyPackages.${system};
     in
     mapDir (name: path: {
       type = "app";
       meta.description = name;
-      program = pkgs.lib.getExe (pkgs.callPackage path { inputs = inputs'; });
+      program = pkgs.lib.getExe (pkgs.callPackage path { inputs = inputs; });
     }) ./apps
   );
 

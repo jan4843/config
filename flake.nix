@@ -12,40 +12,31 @@
   # https://github.com/nix-darwin/nix-darwin/blob/master/CHANGELOG
   # https://nix-community.github.io/home-manager/release-notes.xhtml
   inputs = {
-    nixpkgs_linux.url = "github:nixos/nixpkgs/nixos-26.11";
-    nixpkgs_darwin.url = "github:nixos/nixpkgs/nixpkgs-26.11";
+    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-26.11";
 
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
-      inputs.nixpkgs.follows = "nixpkgs_darwin";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    home-manager_linux = {
+    home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
-      inputs.nixpkgs.follows = "nixpkgs_linux";
-    };
-    home-manager_darwin = {
-      url = "github:nix-community/home-manager/release-26.11";
-      inputs.nixpkgs.follows = "nixpkgs_darwin";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
   inputs = {
-    nixpkgs-25-05_linux.url = "github:nixos/nixpkgs/nixos-25.05";
+    nixpkgs-25-05.url = "github:nixos/nixpkgs/nixos-25.05";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
-    nixgl_linux = {
+    nixgl = {
       url = "github:nix-community/nixGL";
-      inputs.nixpkgs.follows = "nixpkgs_linux";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nix-vscode-extensions_linux = {
+    nix-vscode-extensions = {
       url = "github:nix-community/nix-vscode-extensions";
-      inputs.nixpkgs.follows = "nixpkgs_linux";
-    };
-    nix-vscode-extensions_darwin = {
-      url = "github:nix-community/nix-vscode-extensions";
-      inputs.nixpkgs.follows = "nixpkgs_darwin";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     homebrew = {
