@@ -1,241 +1,87 @@
-var safePredicate = predicate => {
-    return (...args) => {
-        try {
-            return predicate(...args);
-        } catch {
-            return false;
-        }
-    };
-}
+const exports = (await Promise.all(performance.getEntriesByType('resource')
+    .filter(entry => /steamloopback\.host\/.*\.js(\?|$)/.test(entry.name))
+    .map(entry => import(entry.name))))
+    .flatMap(Object.values);
 
-var patch = (object, property, wrapper) => {
-    const original = object[property];
-    object[property] = (...args) => wrapper(original, ...args);
-    Object.assign(object[property], original);
-    object[property].toString = () => original.toString();
-};
+const findExport = predicate => exports.find(e => {
+    try {
+        return predicate(e);
+    } catch {}
+});
 
-var Modules = {
-    _MODULES: (() => {
-        let webpackRequire;
-        window.webpackChunksteamui.push([
-            [Symbol('dummy')],
-            {},
-            require => webpackRequire = require,
-        ]);
-        const modules = {};
-        for (const [id] of Object.entries(webpackRequire.m)) {
-            try {
-                modules[id] = webpackRequire(id);
-            } catch {}
-        }
-        return modules;
-    })(),
+const findCommonJS = name => findExport(e => e.toString().includes('exports:{}') && e()[name])();
+const React = findCommonJS('useState');
+const jsxRuntime = findCommonJS('jsxs');
 
-    find: predicate => {
-        for (const module of Object.values(Modules._MODULES)) {
-            try {
-                if (safePredicate(predicate)(module)) return module;
-            } catch {}
-        }
-    },
+const showModalRaw = findExport(e => e.toString().includes('props.bDisableBackgroundDismiss') && !e.prototype.Cancel);
+const ConfirmModal = findExport(e => e.toString().includes('bUpdateDisabled') && e.toString().includes('onGamepadCancel'));
+const Icons = findExport(e => e.ABXYButton && e.Inventory);
 
-    findExport: predicate => {
-        for (const module of Object.values(Modules._MODULES)) {
-            if (!module) continue;
-            for (const exportValue of Object.values(module))
-                if (safePredicate(predicate)(exportValue))
-                    return exportValue;
-        }
-    },
-
-    findByExport: predicate => {
-        return Modules.find(module => {
-            if (!module) return false;
-            for (const exportValue of Object.values(module))
-                if (safePredicate(predicate)(exportValue))
-                    return true;
-            return false;
-        });
-    },
-};
-
-var ReactUtils = {
-    ROOT_FIBER: root[Object.keys(root).find(k => k.startsWith('__reactContainer$'))],
-
-    findFiber: (root, predicate, visited = new Set()) => {
-        if (visited.has(root))
-            return;
-        visited.add(root);
-        if (!root || typeof root !== 'object')
-            return;
-        if (safePredicate(predicate)(root))
-            return root;
-        if (Array.isArray(root))
-            return root
-                .map(x => ReactUtils.findFiber(x, predicate, visited))
-                .find(x => x);
-        for (const key of ["child", "sibling", "children", "props"]) {
-            const result = ReactUtils.findFiber(root[key], predicate, visited);
-            if (result)
-                return result;
-        }
-    },
-};
-
-var SteamComponents = {
-    quickAccessMenuClasses: Modules.find(m =>
-        m.Title &&
-        m.QuickAccessMenu &&
-        m.BatteryDetailsLabels
-    ),
-
-    showModalRaw: Modules.findExport(e =>
-        e.toString().includes('props.bDisableBackgroundDismiss') &&
-        !e.prototype.Cancel
-    ),
-
-    DialogButton: Modules.findExport(e =>
-        e.render.toString().includes('"DialogButton","_DialogLayout","Secondary"')
-    ),
-
-    ConfirmModal: Modules.findExport(e =>
-        e.toString().includes('bUpdateDisabled') &&
-        e.toString().includes('closeModal') &&
-        e.toString().includes('onGamepadCancel')
-    ),
-
-    IconsModule: Modules.find(m =>
-        m.AddContained &&
-        m.CustomizeSteamDeck
-    ),
-
-    PanelSection: Modules.findExport(e =>
-        e.toString().includes('.PanelSection')
-    ),
-    PanelSectionRow: (() => {
-        const mod = Modules.findByExport(e =>
-            e.toString().includes('.PanelSection')
-        );
-        return Object.values(mod).find(e =>
-            !e.toString().includes('.PanelSection')
-        );
-    })(),
-};
-
-var React = Modules.find(m =>
-    m.useState &&
-    m.createElement
-);
-
-var addTab = tabs => {
-    const key = "QuickAccessScripts";
-    if (!tabs.find(tab => tab.key === key))
-        tabs.push({
-            key: key,
-            tab: React.createElement(
-                React.Fragment,
-                null,
-                SteamComponents.IconsModule.Inventory(),
-            ),
-            panel: React.createElement(ScriptsPanel),
-        });
-};
-
-var showModal = (title, description) => SteamComponents.showModalRaw(
-    React.createElement(
-        SteamComponents.ConfirmModal,
-        {
-            bAlertDialog: true,
-            strTitle: title,
-            strDescription: React.createElement(
-                'pre',
-                {
-                    style: {
-                        whiteSpace: 'pre-wrap',
-                        overflowWrap: 'anywhere',
-                    },
-                },
-                description
-            ),
-        },
-    ),
+const showModal = (title, text) => showModalRaw(
+    React.createElement(ConfirmModal, {
+        bAlertDialog: true,
+        strTitle: title,
+        strDescription: React.createElement(
+            'pre',
+            { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } },
+            text,
+        ),
+    }),
     window,
 );
 
-const ScriptsPanel = () => {
-    const [running, setRunning] = React.useState([]);
+const ScriptsPanel = ({ helpPanel }) => {
     const [scripts, setScripts] = React.useState([]);
 
-    const updateScripts = () => {
-        fetch(`${window.QuickAccessScriptsBaseURL}/scripts`)
+    const refresh = () => fetch(`${window.QuickAccessScriptsBaseURL}/scripts`)
         .then(res => res.json())
-        .then(data => {
-            setRunning(data.filter(x => x.running).map(x => x.id));
-            setScripts(data);
-        });
+        .then(data => setScripts(data ?? []));
+    React.useEffect(() => { refresh(); }, []);
+
+    const run = ({ id, name }) => {
+        setScripts(scripts.map(s => s.id === id ? { ...s, running: true } : s));
+        fetch(`${window.QuickAccessScriptsBaseURL}/run`, { method: 'POST', body: JSON.stringify({ id, name }) })
+            .then(res => res.text())
+            .then(output => { if (output.trim()) showModal(name, output); })
+            .finally(refresh);
     };
-    React.useEffect(updateScripts, []);
+
+    const section = helpPanel.type();
+    const row = section.props.children[0];
+    const button = row.props.children;
 
     return React.createElement(
-        React.Fragment,
+        section.type,
         null,
-        React.createElement(
-            'div',
-            { className: SteamComponents.quickAccessMenuClasses.Title },
-            'Scripts',
-        ),
-        React.createElement(
-            SteamComponents.PanelSection,
-            null,
+        scripts.map(script => React.createElement(
+            row.type,
+            { key: script.id },
             React.createElement(
-                'div',
-                { style: { height: '8px'} },
+                button.type,
+                { layout: 'below', bottomSeparator: 'none', disabled: script.running, onClick: () => run(script) },
+                script.name,
             ),
-            ...scripts.map(script =>
-                React.createElement(
-                    SteamComponents.PanelSectionRow,
-                    { style: { paddingTop: '16px' } },
-                    React.createElement(
-                        SteamComponents.DialogButton,
-                        {
-                            disabled: running.includes(script.id),
-                            onClick: () => {
-                                setRunning(prev => [...prev, script.id]);
-                                fetch(`${window.QuickAccessScriptsBaseURL}/run`, {
-                                    method: 'POST',
-                                    body: JSON.stringify({ id: script.id, name: script.name })
-                                })
-                                    .then(res => res.text())
-                                    .then(body => { if (body.trim()) showModal(script.name, body); })
-                                    .finally(updateScripts);
-                            },
-                        },
-                        script.name,
-                    ),
-                ),
-            ),
-        ),
+        )),
     );
 };
 
-var qamRender = Modules.findExport(e =>
-    e.type.toString().includes('QuickAccessMenuBrowserView')
-);
-var qamFiber = ReactUtils.findFiber(
-    ReactUtils.ROOT_FIBER,
-    f => f.elementType == qamRender
-);
-patch(qamRender, 'type', (original, ...args) => {
-    const render = original(...args);
-    const navFiber = ReactUtils.findFiber(render, x => x.props.onFocusNavDeactivated);
-    patch(navFiber, 'type', (original, ...args) => {
-        const render = original(...args);
-        const tabsFiber = ReactUtils.findFiber(render, x => x.props.tabs);
-        addTab(tabsFiber.props.tabs);
-        return render;
+const addScriptsTab = tabs => {
+    const help = tabs.find(tab => tab.panel?.type?.toString().includes('#QuickAccess_Tab_Help_HelpSite'));
+    if (!help || tabs.some(tab => tab.key === 'Scripts'))
+        return;
+    const { className } = help.title.type(help.title.props).props;
+    tabs.push({
+        key: 'Scripts',
+        title: React.createElement('div', { className }, 'Scripts'),
+        tab: Icons.Inventory(),
+        panel: React.createElement(ScriptsPanel, { helpPanel: help.panel }),
     });
-    return render;
-});
-qamFiber.type = qamFiber.elementType.type;
-qamFiber.alternate.type = qamFiber.type;
+};
+
+for (const name of ['jsx', 'jsxs']) {
+    const original = jsxRuntime[name];
+    jsxRuntime[name] = (type, props, key) => {
+        if (Array.isArray(props.tabs)) addScriptsTab(props.tabs);
+        return original(type, props, key);
+    };
+}

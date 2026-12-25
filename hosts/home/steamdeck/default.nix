@@ -21,6 +21,6 @@
   self.sudo-passwordless.path = "/usr/bin/sudo";
 
   programs.bash.initExtra = ''
-    __steamos_prompt_command() { :; }
+    __holo_prompt_command() { :; }
   '';
 }
