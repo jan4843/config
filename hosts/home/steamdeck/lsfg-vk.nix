@@ -1,14 +1,14 @@
 {
   config,
-  inputs,
   lib,
   pkgs,
   ...
 }:
 let
-  pkgs'.lsfg-vk = inputs.lsfg-vk.packages.${pkgs.stdenv.hostPlatform.system}.lsfg-vk;
-  layer = "share/vulkan/implicit_layer.d/VkLayer_LS_frame_generation.json";
+  profile = "default";
+  layer = "share/vulkan/implicit_layer.d/VkLayer_LSFGVK_frame_generation.json";
 
+  # https://lsfg-vk.dev/docs/configuration/configuration-options/
   cfg = rec {
     path = "/tmp/lsfg-vk.toml";
     x1 = mk 1;
@@ -19,20 +19,22 @@ let
       x:
       builtins.toFile "lsfg-${toString x}x" ''
         # ${toString x}x
-        version = 1
-        [[game]]
-        exe = "default"
+        version = 2
+        [global]
+        [[profile]]
+        name = "${profile}"
         multiplier = ${toString x}
+        model = "lsfg-3.1"
         performance_mode = true
       '';
   };
 in
 {
-  home.file.".local/${layer}".source = "${pkgs'.lsfg-vk}/${layer}";
+  home.file.".local/${layer}".source = "${pkgs.lsfg-vk}/${layer}";
 
   systemd.user.sessionVariables = {
-    LSFG_PROCESS = "default";
-    LSFG_CONFIG = "/tmp/lsfg-vk.toml";
+    LSFGVK_PROFILE = profile;
+    LSFGVK_CONFIG = "/tmp/lsfg-vk.toml";
   };
 
   systemd.user.services.lsfg-vk-init = {

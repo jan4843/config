@@ -212,22 +212,6 @@
         "type": "github"
       }
     },
-    "nixpkgs-24-11_linux": {
-      "locked": {
-        "lastModified": 1751274312,
-        "narHash": "sha256-/bVBlRpECLVzjV19t5KMdMFWSwKLtb5RyXdjz3LJT+g=",
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "50ab793786d9de88ee30ec4e4c24fb4236fc2674",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nixos",
-        "ref": "nixos-24.11",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
     "nixpkgs-25-05_linux": {
       "locked": {
         "lastModified": 1767313136,
@@ -304,7 +288,6 @@
         "nix-vscode-extensions_darwin": "nix-vscode-extensions_darwin",
         "nix-vscode-extensions_linux": "nix-vscode-extensions_linux",
         "nixgl_linux": "nixgl_linux",
-        "nixpkgs-24-11_linux": "nixpkgs-24-11_linux",
         "nixpkgs-25-05_linux": "nixpkgs-25-05_linux",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nixpkgs_darwin": "nixpkgs_darwin",
