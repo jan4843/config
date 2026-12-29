@@ -16,15 +16,15 @@ in
   imports = [ inputs.self.homeModules.ssh-client ];
 
   self.ssh-client.config = ''
+    ${lib.concatMapAttrsStringSep "\n" (host: user: ''
+      Host ${host}
+        User ${user}
+    '') users}
+
     Host *
       User root
       StrictHostKeyChecking no
       UserKnownHostsFile /dev/null
       LogLevel error
-
-    ${lib.concatMapAttrsStringSep "\n" (host: user: ''
-      Host ${host}
-        User ${user}
-    '') users}
   '';
 }
