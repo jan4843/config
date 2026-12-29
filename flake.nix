@@ -40,7 +40,7 @@
     };
 
     homebrew = {
-      url = "github:homebrew/brew/7.0.21"; # UPDATE:github-latest
+      url = "github:homebrew/brew/7.0.24"; # UPDATE:github-latest
       flake = false;
     };
     homebrew-core = {
